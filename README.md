@@ -115,6 +115,41 @@ npm run dev
 | `Property 'user' does not exist on type 'PrismaClient'` | migrate แล้วแต่ยังไม่ generate → `npx prisma generate` |
 | ล็อกอินบน production แล้วไม่ติด | cookie ตั้ง `secure` ตอน production ต้องเปิดผ่าน HTTPS เท่านั้น |
 
-## ตอนต่อไป (ไอเดีย)
+## Deploy ขึ้น VPS
 
-Deploy แอปนี้ขึ้น VPS เป็น container ใน network เดียวกับ Postgres (host = `postgresql`, พอร์ต `5432`) แล้วใช้ Traefik labels ผูกโดเมน + HTTPS อัตโนมัติ
+เว็บจริง: https://srv1596991.hstgr.cloud
+
+```
+git push → GitHub Actions build image → ghcr.io → VPS pull → Traefik (HTTPS) → แอป → Postgres
+```
+
+| ไฟล์ | หน้าที่ |
+|---|---|
+| `Dockerfile` | multi-stage: `migrate` (รัน `prisma migrate deploy`) และ `runner` (แอป Next.js standalone) |
+| `.github/workflows/docker.yml` | push ขึ้น `main` แล้ว build + push image `ghcr.io/ohmiler/pg-webapp-demo:latest` และ `:migrate` |
+| `docker-compose.yml` | ใช้ใน hPanel Docker Manager: รัน migrate ก่อน แล้วค่อยรันแอป + Traefik labels |
+
+### ขั้นตอน
+
+1. push โค้ดขึ้น GitHub → รอ Actions เขียว (แท็บ Actions ใน repo)
+2. hPanel → VPS → Docker Manager → สร้าง project ใหม่ → วาง `docker-compose.yml`
+3. ตั้ง Environment ของ project:
+   ```
+   DATABASE_URL=postgresql://USER:PASSWORD@postgresql:5432/DBNAME
+   ```
+   host เป็น `postgresql` (ชื่อ service ของ Postgres) ไม่ใช่ IP หรือ localhost เพราะแอปคุยกับ DB ผ่าน Docker network `postgresql-6vpf_default`
+4. Deploy → Traefik ขอใบรับรอง Let's Encrypt ให้อัตโนมัติ
+
+### อัปเดตแอปครั้งต่อไป
+
+push ขึ้น `main` → รอ Actions เสร็จ → กด Redeploy ใน Docker Manager (`pull_policy: always` จะดึง image ใหม่ และ migrate ใหม่ให้เอง)
+
+> ถ้าแก้ `schema.prisma` ให้รัน `npm run db:migrate -- --name ชื่อการเปลี่ยนแปลง` ในเครื่องก่อน แล้ว commit โฟลเดอร์ `prisma/migrations` ไปด้วย
+
+### ใช้โดเมนของตัวเอง
+
+ชี้ A record ของโดเมนไปที่ IP ของ VPS แล้วแก้บรรทัดนี้ใน compose:
+
+```yaml
+- traefik.http.routers.pgdemo.rule=Host(`app.yourdomain.com`)
+```

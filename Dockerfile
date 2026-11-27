@@ -18,6 +18,7 @@ RUN npx prisma generate && npm run build
 
 # ---------- 4) image สำหรับรันจริง (เล็ก ไม่มี devDependencies) ----------
 FROM node:24-alpine AS runner
+LABEL org.opencontainers.image.source="https://github.com/ohmiler/pg-webapp-demo"
 WORKDIR /app
 ENV NODE_ENV=production \
     PORT=3000 \

@@ -1,26 +1,21 @@
 # Compose สำหรับ deploy บน Hostinger VPS (Docker Manager)
+# image ถูก build โดย GitHub Actions (.github/workflows/docker.yml) แล้วเก็บที่ ghcr.io
 # ต้องตั้ง Environment ของ project: DATABASE_URL=postgresql://USER:PASS@postgresql:5432/DBNAME
 #   host "postgresql" = ชื่อ service ของ Postgres ใน network postgresql-6vpf_default
-
-x-source: &source https://github.com/ohmiler/pg-webapp-demo.git#main
 
 services:
   # รัน prisma migrate deploy หนึ่งครั้ง แล้วจบ
   migrate:
-    build:
-      context: *source
-      target: migrate
-    pull_policy: build
+    image: ghcr.io/ohmiler/pg-webapp-demo:migrate
+    pull_policy: always
     environment:
       - DATABASE_URL=${DATABASE_URL}
     networks: [db]
     restart: "no"
 
   app:
-    build:
-      context: *source
-      target: runner
-    pull_policy: build
+    image: ghcr.io/ohmiler/pg-webapp-demo:latest
+    pull_policy: always
     restart: unless-stopped
     environment:
       - DATABASE_URL=${DATABASE_URL}

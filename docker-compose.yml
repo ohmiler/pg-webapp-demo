@@ -25,7 +25,7 @@ services:
     networks: [db]
     labels:
       - traefik.enable=true
-      - traefik.http.routers.pgdemo.rule=Host(`srv1596991.hstgr.cloud`)
+      - traefik.http.routers.pgdemo.rule=Host(`milerdev.tech`) || Host(`www.milerdev.tech`) || Host(`srv1596991.hstgr.cloud`)
       - traefik.http.routers.pgdemo.entrypoints=websecure
       - traefik.http.routers.pgdemo.tls.certresolver=letsencrypt
       - traefik.http.services.pgdemo.loadbalancer.server.port=3000

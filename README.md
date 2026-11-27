@@ -117,7 +117,7 @@ npm run dev
 
 ## Deploy ขึ้น VPS
 
-เว็บจริง: https://srv1596991.hstgr.cloud
+เว็บจริง: https://milerdev.tech
 
 ```
 git push → GitHub Actions build image → ghcr.io → VPS pull → Traefik (HTTPS) → แอป → Postgres
